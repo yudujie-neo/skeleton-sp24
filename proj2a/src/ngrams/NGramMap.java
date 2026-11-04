@@ -1,6 +1,11 @@
 package ngrams;
 
+import edu.princeton.cs.algs4.In;
+
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 import static ngrams.TimeSeries.MAX_YEAR;
 import static ngrams.TimeSeries.MIN_YEAR;
@@ -24,6 +29,8 @@ public class NGramMap {
 
     // TODO: Add any necessary static/instance variables.
     // 中文：添加所有必要的静态变量或实例变量。
+    private Map<String,TimeSeries> words;
+    private TimeSeries counts;
 
     /**
      * Constructs an NGramMap from WORDSFILENAME and COUNTSFILENAME.
@@ -31,7 +38,32 @@ public class NGramMap {
      */
     public NGramMap(String wordsFilename, String countsFilename) {
         // TODO: Fill in this constructor. See the "NGramMap Tips" section of the spec for help.
-        // 中文：补全此构造函数。可参阅项目说明中的“NGramMap Tips”部分获取帮助。
+        // 中文：补全此构造函数。可参阅项目`说明中的“NGramMap Tips”部分获取帮助。
+        words = new HashMap<String,TimeSeries>();
+        counts = new TimeSeries();
+
+        In wordsIn = new In(wordsFilename);
+        In countsIn = new In(countsFilename);
+
+        while(wordsIn.hasNextLine()){
+            String line = wordsIn.readLine();
+            String[] parts = line.split("\t");
+            String word = parts[0];
+            int year = Integer.parseInt(parts[1]);
+            Double count = Double.valueOf(parts[2]);
+
+            if(!words.containsKey(word)){
+                words.put(word,new TimeSeries());
+            }
+            words.get(word).put(year,count);
+        }
+        while (countsIn.hasNextLine()) {
+            String line = countsIn.readLine();
+            String[] parts = line.split(",");
+            int year = Integer.parseInt(parts[0]);
+            Double count = Double.valueOf(parts[1]);
+            counts.put(year,count);
+        }
     }
 
     /**
@@ -49,7 +81,10 @@ public class NGramMap {
     public TimeSeries countHistory(String word, int startYear, int endYear) {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+        if(words.containsKey(word)){
+            return new TimeSeries(words.get(word),startYear,endYear);
+        }
+        return new TimeSeries();
     }
 
     /**
@@ -66,7 +101,10 @@ public class NGramMap {
     public TimeSeries countHistory(String word) {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+        if (words.containsKey(word)) {
+            return new TimeSeries(words.get(word),MIN_YEAR,MAX_YEAR);
+        }
+        return new TimeSeries();
     }
 
     /**
@@ -76,7 +114,7 @@ public class NGramMap {
     public TimeSeries totalCountHistory() {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+        return (TimeSeries) counts.clone();
     }
 
     /**
@@ -90,7 +128,7 @@ public class NGramMap {
     public TimeSeries weightHistory(String word, int startYear, int endYear) {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+        return this.countHistory(word, startYear, endYear).dividedBy(counts);
     }
 
     /**
@@ -104,7 +142,7 @@ public class NGramMap {
     public TimeSeries weightHistory(String word) {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+        return this.countHistory(word).dividedBy(counts);
     }
 
     /**
@@ -119,7 +157,11 @@ public class NGramMap {
                                           int startYear, int endYear) {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+        TimeSeries summed = new TimeSeries();
+        for (String word : words) {
+            summed= this.weightHistory(word, startYear, endYear).plus(summed);
+        }
+        return summed;
     }
 
     /**
@@ -132,7 +174,11 @@ public class NGramMap {
     public TimeSeries summedWeightHistory(Collection<String> words) {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+        TimeSeries summed = new TimeSeries();
+        for (String word : words) {
+            summed = weightHistory(word).plus(summed);
+        }
+        return summed;
     }
 
     // TODO: Add any private helper methods.

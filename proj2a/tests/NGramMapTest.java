@@ -49,8 +49,7 @@ public class NGramMapTest {
     public void testOnLargeFile() {
         // creates an NGramMap from a large dataset
         // 中文：使用一个较大的数据集创建 NGramMap。
-        NGramMap ngm = new NGramMap(TOP_14337_WORDS_FILE,
-                TOTAL_COUNTS_FILE);
+        NGramMap ngm = new NGramMap(TOP_14337_WORDS_FILE, TOTAL_COUNTS_FILE);
 
         // returns the count of the number of occurrences of fish per year between 1850 and 1933.
         // 中文：返回单词 fish 在 1850 到 1933 年之间每年的出现次数。

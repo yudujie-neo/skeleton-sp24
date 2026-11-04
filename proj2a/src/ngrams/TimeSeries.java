@@ -79,7 +79,21 @@ public class TimeSeries extends TreeMap<Integer, Double> {
     public TimeSeries plus(TimeSeries ts) {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+
+        TimeSeries tsCopy = new TimeSeries();
+        for(int year : ts.keySet()) {
+            tsCopy.put(year, ts.get(year));
+        }
+        for(int year : this.keySet()) {
+            if (tsCopy.containsKey(year)) {
+                tsCopy.put(year, this.get(year)+ts.get(year));
+            }
+            else  {
+                tsCopy.put(year, this.get(year));
+            }
+        }
+
+        return tsCopy;
     }
 
     /**
@@ -99,7 +113,14 @@ public class TimeSeries extends TreeMap<Integer, Double> {
     public TimeSeries dividedBy(TimeSeries ts) {
         // TODO: Fill in this method.
         // 中文：补全此方法。
-        return null;
+        TimeSeries tsCopy = new TimeSeries();
+        for(int year : this.keySet()) {
+            if(!ts.containsKey(year)) {
+                throw new IllegalArgumentException();
+            }
+            tsCopy.put(year, this.get(year)/ts.get(year));
+        }
+        return tsCopy;
     }
 
     // TODO: Add any private helper methods.
