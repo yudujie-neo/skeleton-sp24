@@ -5,15 +5,19 @@ import java.awt.Color;
 /**
  * Contains constant tile objects, to avoid having to remake the same tiles in different parts of
  * the code.
+ * 中文：保存常量图块对象，避免在代码的不同位置重复创建相同图块。
  *
  * You are free to (and encouraged to) create and add your own tiles to this file. This file will
  * be turned in with the rest of your code.
+ * 中文：你可以创建并添加自己的图块，也鼓励这样做；此文件会与其余代码一起提交。
  *
  * Ex:
+ * 中文：例如：
  *      world[x][y] = Tileset.FLOOR;
  *
  * The style checker may crash when you try to style check this file due to use of unicode
  * characters. This is OK.
+ * 中文：由于使用了 Unicode 字符，风格检查器检查此文件时可能崩溃；这没有关系。
  */
 
 public class Tileset {

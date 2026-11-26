@@ -62,6 +62,7 @@ public class GameOfLifeTests {
         GameOfLife student = new GameOfLife(testInput, true);
 
         // Generate next state from the provided input.
+        // 中文：根据给定输入生成下一状态。
         TETile[][] nextState = student.nextGeneration(testInput);
 
         // Height and width need to stay the same before and after the generation.
@@ -70,6 +71,7 @@ public class GameOfLifeTests {
         assertThat(testInput[0].length).isEqualTo(nextState[0].length);
 
         // Check that the next generation state is as expected.
+        // 中文：检查下一代状态是否符合预期。
         checkState(nextState, result);
     }
 
@@ -88,6 +90,7 @@ public class GameOfLifeTests {
         };
         GameOfLife student = new GameOfLife(testInput, true);
         // Generate next state from the provided input.
+        // 中文：根据给定输入生成下一状态。
         TETile[][] firstState = student.nextGeneration(testInput);
 
         /**

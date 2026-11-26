@@ -14,6 +14,7 @@ import java.util.Random;
  * Credits to Erik Nelson, Jasmine Lin and Elana Ho for
  * creating the assignment.
  * 中文：使用 StdDraw 实现康威生命游戏。
+ * 此作业由 Erik Nelson、Jasmine Lin 和 Elana Ho 创建。
  */
 public class GameOfLife {
 
@@ -221,8 +222,9 @@ public class GameOfLife {
     private TETile randomTile() {
         // The following call to nextInt() uses a bound of 3 (this is not a seed!) so
         // the result is bounded between 0, inclusive, and 3, exclusive. (0, 1, or 2)
-        // 中文：下面的 nextInt() 调用使用界限参数（不是随机种子），
-        // 因此返回值位于包含 0、不包含上界的范围内。
+        // 中文：下面的 nextInt() 调用使用上界 3（不是随机种子），
+        // 因此结果包含 0 但不包含 3，即 0、1 或 2。
+        // 注意：以上英文注释与实际代码不一致；代码使用的上界是 2。
         int tileNum = random.nextInt(2);
         return switch (tileNum) {
             case 0 -> Tileset.CELL;
@@ -265,13 +267,83 @@ public class GameOfLife {
         // 中文：当前状态由 TETile[][] tiles 表示，而下一
         // TODO: state/evolution should be returned in TETile[][] nextGen.
         // 中文：状态（演化结果）应通过 TETile[][] nextGen 返回。
+        for(int i=0; i<width; i++) {
+            for(int j=0; j<height; j++) {
 
+                int liveCells = isCellAlive(tiles,i,j);
 
-
+                if(tiles[i][j] == Tileset.NOTHING) {
+                    if(liveCells == 3) {
+                        nextGen[i][j] = Tileset.CELL;
+                    }
+                }
+                else  {
+                    if(liveCells > 3) {
+                        nextGen[i][j] = Tileset.NOTHING;
+                    }
+                    if(liveCells < 2) {
+                        nextGen[i][j] = Tileset.NOTHING;
+                    }
+                    if(liveCells == 3 || liveCells == 2) {
+                        nextGen[i][j] = Tileset.CELL;
+                    }
+                }
+            }
+        }
 
         // TODO: Returns the next evolution in TETile[][] nextGen.
         // 中文：返回 TETile[][] nextGen 中的下一代演化结果。
-        return null;
+        return nextGen;
+    }
+
+    private int isCellAlive(TETile[][] tiles, int i, int j) {
+        int liveCells = 0;
+
+        // i + 1 方向
+        if (i + 1 < tiles.length
+                && j < tiles[i + 1].length
+                && tiles[i + 1][j] == Tileset.CELL) {
+            liveCells++;
+        }
+        if (i + 1 < tiles.length
+                && j - 1 >= 0 && j - 1 < tiles[i + 1].length
+                && tiles[i + 1][j - 1] == Tileset.CELL) {
+            liveCells++;
+        }
+        if (i + 1 < tiles.length
+                && j + 1 < tiles[i + 1].length
+                && tiles[i + 1][j + 1] == Tileset.CELL) {
+            liveCells++;
+        }
+
+        // i - 1 方向
+        if (i - 1 >= 0
+                && j < tiles[i - 1].length
+                && tiles[i - 1][j] == Tileset.CELL) {
+            liveCells++;
+        }
+        if (i - 1 >= 0
+                && j + 1 < tiles[i - 1].length
+                && tiles[i - 1][j + 1] == Tileset.CELL) {
+            liveCells++;
+        }
+        if (i - 1 >= 0
+                && j - 1 >= 0 && j - 1 < tiles[i - 1].length
+                && tiles[i - 1][j - 1] == Tileset.CELL) {
+            liveCells++;
+        }
+
+        // i 不变，检查 j + 1 和 j - 1
+        if (j + 1 < tiles[i].length
+                && tiles[i][j + 1] == Tileset.CELL) {
+            liveCells++;
+        }
+        if (j - 1 >= 0
+                && tiles[i][j - 1] == Tileset.CELL) {
+            liveCells++;
+        }
+
+        return liveCells;
     }
 
     /**
@@ -299,7 +371,8 @@ public class GameOfLife {
         // 中文：将棋盘尺寸保存到文件的第一行。
         // TODO: The width and height should be separated by a space, and end with "\n".
         // 中文：宽度和高度之间应以空格分隔，并以 "\n" 结尾。
-
+        StringBuilder builder = new StringBuilder();
+        builder.append(width).append(' ').append(height).append('\n');
 
 
         // TODO: Save the current state of the board into save.txt. You should
@@ -310,11 +383,13 @@ public class GameOfLife {
         // 中文：方向正确！棋盘中的每一行都应该
         // TODO: end with a new line character.
         // 中文：以换行符结尾。
-
-
-
-
-
+        for (int y = height - 1; y >= 0; y--) {
+            for (int x = 0; x < width; x++) {
+                builder.append(currentState[x][y] == Tileset.CELL ? '1' : '0');
+            }
+            builder.append('\n');
+        }
+        FileUtils.writeFile(SAVE_FILE, builder.toString());
     }
 
     /**
@@ -329,15 +404,19 @@ public class GameOfLife {
 
         // TODO: Split the file based on the new line character.
         // 中文：按换行符拆分文件内容。
+        String[] lines = FileUtils.readFile(filename).split("\n");
 
         // TODO: Grab and set the dimensions from the first line.
         // 中文：从第一行获取并设置棋盘尺寸。
+        String[] dimensions = lines[0].split(" ");
+        width = Integer.parseInt(dimensions[0]);
+        height = Integer.parseInt(dimensions[1]);
 
         // TODO: Create a TETile[][] to load the board from the file into
         // 中文：创建一个 TETile[][]，用于载入文件中的棋盘，
         // TODO: and any additional variables that you think might help.
         // 中文：并创建你认为可能有帮助的其他变量。
-
+        TETile[][] board = new TETile[width][height];
 
         // TODO: Load the state of the board from the given filename. You can
         // 中文：从给定文件名所指的文件中载入棋盘状态。你可以
@@ -345,13 +424,15 @@ public class GameOfLife {
         // 中文：使用提供的 builder 变量以及 FileUtils
         // TODO: functions. Make sure the orientation is correct!
         // 中文：函数来辅助完成。请确保方向正确！
-
-
-
-
+        for (int row = 0; row < height; row++) {
+            for (int x = 0; x < width; x++) {
+                board[x][height - 1 - row] = lines[row + 1].charAt(x) == '1'
+                        ? Tileset.CELL : Tileset.NOTHING;
+            }
+        }
         // TODO: Return the board you loaded. Replace/delete this line.
         // 中文：返回你载入的棋盘。替换或删除此行。
-        return null;
+        return board;
     }
 
     /**
